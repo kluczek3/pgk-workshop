@@ -1,0 +1,15 @@
+namespace Workshop
+{
+    public static class ViewFilter
+    {
+        public static bool IsVisible(Block b, int x, int y, int z, ViewMode mode)
+        {
+            switch (mode)
+            {
+                case ViewMode.OresOnly: return BlockInfo.IsOre(b);
+                case ViewMode.Slice:    return x < ChunkGenerator.Size / 2;
+                default:                return true;
+            }
+        }
+    }
+}

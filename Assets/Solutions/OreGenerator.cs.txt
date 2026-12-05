@@ -1,0 +1,32 @@
+using UnityEngine;
+
+namespace Workshop
+{
+    public static class OreGenerator
+    {
+        const float F = 0.35f;   // częstotliwość szumu rud: żyły o wielkości kilku bloków
+
+        public static Block PickOre(int x, int y, int z, int seed)
+        {
+            float o = (seed * 7919) & 1023;
+
+            if (y <= 14 && Vein(x, y, z, o +   0f) > 0.68f) return Block.Gold;   // najrzadsza, najgłębiej
+            if (y <= 26 && Vein(x, y, z, o +  57f) > 0.64f) return Block.Iron;
+            if (y <= 40 && Vein(x, y, z, o + 113f) > 0.62f) return Block.Coal;   // najpospolitsza
+            return Block.Stone;
+        }
+
+        static float Vein(int x, int y, int z, float offset)
+        {
+            return Noise3D(x * F + offset, y * F + offset, z * F + offset);
+        }
+
+        public static float Noise3D(float x, float y, float z)
+        {
+            float xy = Mathf.PerlinNoise(x, y);
+            float yz = Mathf.PerlinNoise(y, z);
+            float xz = Mathf.PerlinNoise(x, z);
+            return (xy + yz + xz) / 3f;
+        }
+    }
+}

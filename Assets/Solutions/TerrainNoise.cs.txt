@@ -1,0 +1,37 @@
+using UnityEngine;
+
+namespace Workshop
+{
+    public static class TerrainNoise
+    {
+        public const float BaseHeight = 34f;
+        public const float Amplitude = 7f;
+
+        public static float HeightAt(int x, int z, int seed, int octaves, float frequency)
+        {
+            float ox = (seed * 7919) & 1023;
+            float oz = (seed * 104729) & 1023;
+
+            float f = frequency, amp = 1f, sum = 0f, total = 0f;
+            for (int i = 0; i < octaves; i++)
+            {
+                sum += Mathf.PerlinNoise(x * f + ox, z * f + oz) * amp;
+                total += amp;
+                amp *= 0.5f;   // persistence
+                f *= 2f;       // lacunarity
+            }
+            float n = Mathf.InverseLerp(0.2f, 0.8f, sum / total);   // 0..1
+
+            return BaseHeight + (n - 0.5f) * 2f * Amplitude * Relief(x, z, seed);
+        }
+
+        public static float Relief(int x, int z, int seed)
+        {
+            float ox = (seed * 15485863) & 1023;
+            float oz = (seed * 32452843) & 1023;
+            float m = Mathf.PerlinNoise(x * 0.05f + ox + 0.5f, z * 0.05f + oz + 0.5f);
+            float t = Mathf.InverseLerp(0.35f, 0.65f, m);
+            return Mathf.Lerp(0.1f, 1.2f, t);
+        }
+    }
+}
